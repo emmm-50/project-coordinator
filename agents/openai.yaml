@@ -1,0 +1,6 @@
+interface:
+  display_name: "项目统筹 · Project Coordinator"
+  short_description: "由一个主对话按模块派工、跟踪、组织返工并验收阶段成果"
+  default_prompt: "使用 $project-coordinator 作为本阶段的唯一统筹，先对齐成果、权限以及新对话的模型和推理强度。"
+policy:
+  allow_implicit_invocation: false
