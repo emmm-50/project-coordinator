@@ -20,8 +20,9 @@ license: MIT
 
 ## 派工与收件
 
-1. 用 `list_projects` 取 `projectId`，用 `create_thread` 创建 `local` 项目对话。0、1 级固定 `gpt-6.2-sol / xhigh`。0 级按阶段建 1 级对话，1 级按需建 2 级对话。2 级固定使用 `gpt-6.2-sol`，由 1 级在派工时判断推理档位。接口、改法和验收入口均已明确时用 `medium`，其余情况（如需设计方案或定位故障）用 `high`。建聊显式传 `model` 和 `thinking`。
-2. 派工给交付物、主机与仓库、Git 基线、写入范围、验收入口和主对话 `hostId`、`threadId`。2 级将写入范围、入口和真机限制传给 3 级。共享接口有变化时，在对方接入前交 1 级协调。
+1. 用 `list_projects` 取 `projectId`，用 `create_thread` 建 `local` 项目对话，显式传 `model`、`thinking`。0、1、2 级用 `gpt-6.2-sol`。0 级按阶段建 1 级，两级均用 `xhigh`。1 级按需建 2 级：接口、改法和验收入口均明确时用 `medium`，其余用 `high`。
+2. 派工前，若拟把依据不足的假设定为硬约束，或路线选择会明显改变用户操作、交付范围或共享接口，0／1 级可用 `gemini-code-review` 请 Gemini 独立提案，同时自行判断。负责人按证据裁决，需用户取舍时在原对话问。
+   下派目标、已定约束、主机与仓库、Git 基线、写入范围、验收入口及主对话 `hostId`、`threadId`。2 级自主实施并验证，发现影响上述约定的新事实时交回 1 级；向 3 级传下写入范围、入口和真机限制。
 3. 用正式 `hostId`、`threadId` 调 `wait_threads`，每批 1–8 个，续等用返回的 `cursor` 作 `afterCursor`。只有 `clientThreadId` 时，等准备完成后用 `list_threads` 核实正式 ID。需细节再用 `read_thread`。
 4. 2 级在最终回复中给产物位置、实际验证、适用的审查结论和遗留问题。中途需 1 级决定时，以具体问题和建议结束本轮。主动回执须有可核实的用户授权，覆盖本次发送方向和目标；派工时可给授权出处。仅需收件时由上级用 `wait_threads` 读取最终回复。向原对话答疑或成组退回缺陷用 `send_message_to_thread`，省略 `model` 和 `thinking` 会沿用该对话实际档位。首次接回旧对话时说明它本阶段的职责和上报对象；既有档位按原约定保留，用户要求迁移时显式传新档位。
 
