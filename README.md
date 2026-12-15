@@ -1,27 +1,22 @@
 # project-coordinator
 
-用于 Codex 桌面端的个人项目统筹 skill。用户和主对话先确认一次任务单，主对话按模块安排执行对话，跟进返工并验收阶段成果。
-
-## 安装
-
-将仓库克隆到个人 skills 目录。以下命令适用于 Bash：
+Codex 桌面端的[项目统筹技能](SKILL.md)。按阶段和模块分派独立对话，在共用工作区完成开发、返工和集成验收。
 
 ```sh
 git clone https://github.com/emmm-50/project-coordinator.git "${CODEX_HOME:-$HOME/.codex}/skills/project-coordinator"
 ```
 
-## 生效范围
+安装后同一用户可跨项目显式调用。SSH 远端不随之安装。模型和档位由本机全局 `AGENTS.md` 指定，独立审查另配 `gemini-code-review`。仓库不含个人配置、外发授权或凭据。
 
-安装到用户目录后，同一 Codex 用户的各个项目均可使用。技能保留显式调用，在需要统筹的对话中点名 `$project-coordinator`。普通开发对话不自动进入统筹流程。
+> 用 $project-coordinator 统筹。先确认任务单，我同意后为清单内模块建聊、派工、答疑和返工。允许这些对话向本对话回报交付或卡点。
 
-> 使用 $project-coordinator 统筹这个项目。先和我确认任务单，我同意后请为清单内模块开对话、派工、答疑和返工。我允许它们就交付或卡点回报本对话。
+## 巡检配置与排障
 
-各模块共用项目现有工作区。新建项目对话和原生子 Agent 的模型及推理档位统一遵循本机全局 `AGENTS.md`。仓库不分发个人模型配置、外部送审授权或凭据。SSH 远端不会因此自动安装技能。
+[可选巡检](references/watchdog.md)需要本机 Linux、Python 3.10+、Git 和 `agy`。安装不会注册 hook 或送审。登记后只读采集授权文件（含远端及子 Agent 改动），通过 Neon Low 的 plan 模式向 Google 发送目标和增量差异，不发聊天记录。巡检直接看差异，不能代替盲审。
 
-## 适用环境
+- 将[四项 hook](hooks/watchdog.example.json)合并到用户级 `~/.codex/hooks.json` 或项目级 `.codex/hooks.json`，只选一处，保留原处理器。迁移后按提示重新信任。无 hook 可用 `notes`。
+- 仅向绑定的原模块负责人投递。未确认意见每回合最多提示一次。`emitted_at` 记录写出，`acknowledged_at` 记录确认，`pending_notes` 统计未确认数。
+- `construction` 独立记录施工状态。仅匹配目标会话和回合的 App Server 最终额度错误可通过标准输入交给 `watchdog.py record-error --task "$task"`，传原始 `error` 通知。未自动订阅，不能从账号限额或文件未变推断停工。
+- 日志在 `~/.local/state/codex-watchdog/worker.log`。自定义目录时各进程须共用 `CODEX_WATCHDOG_STATE`。
 
-模块负责人在自己的对话里完成入口验证、适用的审查和返工，再向主对话交件。主对话通过 Codex 桌面端的跨对话工具跟进，负责最后的集成验收。进度中断时可用已有对话链接、提交和运行结果接续。
-
-独立审查按需使用另行配置的 `gemini-code-review`。可选的[长任务巡检](references/watchdog.md)依赖本机 Python 3.10+、Linux、Git 和已配置的 `agy`。安装技能不会自动注册 hook 或启动送审。只有用户授权并登记的任务才会将目标和指定文件的差异发送给 Google。用户级 hook 可跨项目收件，意见仅回到绑定的负责人对话。
-
-[项目统筹工作流程](SKILL.md) · [MIT License](LICENSE)
+[MIT License](LICENSE)
