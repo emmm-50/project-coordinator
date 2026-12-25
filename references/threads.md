@@ -1,10 +1,11 @@
-# 项目对话
+# 对话与交接
 
-- 建聊用 `list_projects` 取 `projectId`，再用 `create_thread` 建本地项目对话（`project`、`local`）。附上级 `hostId`、`threadId`，记录模块对应的对话。
-- 原生子 Agent 等完成通知，需等待时用 `wait_agent` 长等。独立对话在最终回复写交付或阻塞，上级用 `wait_threads` 长等收件。
-- `wait_threads` 每批 1–8 个目标，各用正式 `hostId`、`threadId`，续等将各自的 `cursor` 传给 `afterCursor`。仅有 `clientThreadId` 可先单独等，用 `list_threads` 核实。超时直接续等，仅决策、异常或证据不足时用 `read_thread` 查必要片段。
-- `send_message_to_thread` 只发增量，省略模型和档位。接回旧对话时说明职责和上报对象。
+- 建聊用 `list_projects` 取 `projectId`，再用 `create_thread` 建本地项目对话（`project`、`local`）。记录对应关系，交代职责、决定权、上报对象和已授权通信方向，附技能路径并要求读取。按需提供上级的 `hostId`、`threadId`。
+- 只传相关背景。代码用仓库、分支与 Git 基线，研究用数据版本和评价规则，文稿用批准稿及用途。独立评审按评审技能分轮给材料。
+- 原生子 Agent 等完成通知，需等待用 `wait_agent` 长等。独立对话在最终回复交付或说明阻塞，上级用 `wait_threads` 收取。只在决策、异常或证据不足时用 `read_thread` 查必要片段。
+- `wait_threads` 每批 1–8 个目标，使用正式 `hostId`、`threadId`，续等将各自的 `cursor` 传给 `afterCursor`。仅有 `clientThreadId` 可先单独等，用 `list_threads` 核实。超时续等。
+- 主动用 `send_message_to_thread` 只发已获授权的增量，续接省略模型与档位。上级收取最终回复不授予反向发信权，上下级往返许可不覆盖同级互发。不能直达时由获准联系双方的最近上级代询，不逐层转报进度。
 
-项目可视化用真实状态或日志，用户指定建聊时单独派工。
+转交前明确接手者并核对新对象及通信授权。交接目标、相关对话、产物版本、验证结果、依赖与权限。续接先确认旧对话仍能对应原任务及产物。若上下文丢失，补必要背景，保留有效成果。
 
-换主对话时交接任务、模块对话与职责、Git 和验证状态、下一步及依赖，按授权更新回报地址。
+项目可视化使用真实状态或日志。用户指定建聊时单独派工。
