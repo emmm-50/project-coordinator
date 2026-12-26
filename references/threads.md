@@ -1,6 +1,7 @@
 # 对话与交接
 
-- 建聊用 `list_projects` 取 `projectId`，再用 `create_thread` 建本地项目对话（`project`、`local`）。记录对应关系，交代职责、决定权、上报对象和已授权通信方向，附技能路径并要求读取。按需提供上级的 `hostId`、`threadId`。
+- 建聊用 `list_projects` 取 `projectId`，再用 `create_thread` 建本地项目对话（`project`、`local`）。交代职责、决定权、上报对象和已授权通信方向，附技能路径并要求读取。
+- 原生子 Agent 用 `agent_id` 或完整任务路径，独立对话用 `hostId`、`threadId`。后加入的成员就绪后，按授权向需要对接的已有成员补发信息。知道标识不代表获准发信。
 - 只传相关背景。代码用仓库、分支与 Git 基线，研究用数据版本和评价规则，文稿用批准稿及用途。独立评审按评审技能分轮给材料。
 - 原生子 Agent 等完成通知，需等待用 `wait_agent` 长等。独立对话在最终回复交付或说明阻塞，上级用 `wait_threads` 收取。只在决策、异常或证据不足时用 `read_thread` 查必要片段。
 - `wait_threads` 每批 1–8 个目标，使用正式 `hostId`、`threadId`，续等将各自的 `cursor` 传给 `afterCursor`。仅有 `clientThreadId` 可先单独等，用 `list_threads` 核实。超时续等。
